@@ -6,17 +6,19 @@ struct ContentView: View {
     
     @State private var wordsGuessed = 0
     @State private var wordsMissed = 0
+    
     @State private var wordsToGuess = ["SWIFT","FALLOUT","REX"]
-    /*
-     2026/01/14 Wednesday
-     Assume all caps for the words in wordsToGuess
-     */
+     //Assume all caps for the words in wordsToGuess
+    
     @State private var gameStatusMessage = "How Many Guesses to Uncover the Hidden Word?"
     @State private var currentWord = 0
+    
     //index in words to guess
     @State private var guessedLetter = ""
-    @State private var imageName = ""
+    @State private var imageName = "flower8"
     @State private var playAgainHidden = true
+    
+    @FocusState private var textFieldIsFocused: Bool
     
     var body: some View {
         
@@ -62,16 +64,30 @@ struct ContentView: View {
                             RoundedRectangle(cornerRadius: 5)
                                 .stroke(.gray, lineWidth: 2)
                         }
+                        .keyboardType(.asciiCapable)
+                        .submitLabel(.done)
+                        .autocorrectionDisabled()
+                        .textInputAutocapitalization(.characters)
+                        .onChange(of: guessedLetter) {
+                            guessedLetter = guessedLetter.trimmingCharacters(in: .letters.inverted)
+                            guard let lastChar = guessedLetter.last else {
+                                return
+                            }
+                            guessedLetter = String(lastChar).uppercased()
+                        }
+                        .focused($textFieldIsFocused)
                     
                     Button("Guess A Letter:"){
-                        playAgainHidden = false
+                        //playAgainHidden = false
+                        textFieldIsFocused = false 
                     }
                     .buttonStyle(.bordered)
                     .tint(.mint)
+                    .disabled(guessedLetter.isEmpty)
                 }
             }else{
                 Button("Another Word?"){
-                    playAgainHidden = true
+                    //playAgainHidden = true
             }
             .buttonStyle(.bordered)
             .tint(.mint)
